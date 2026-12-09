@@ -1,0 +1,107 @@
+:root {
+    color-scheme: dark;
+    --bg: #0f1115;
+    --surface: #171a21;
+    --border: #2a2f3a;
+    --text: #e8eaed;
+    --muted: #9aa3b2;
+    --accent: #7c5cff;
+    --accent-hover: #9178ff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body.auth-page {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(circle at 15% 10%, rgba(124, 92, 255, 0.18), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(31, 191, 160, 0.12), transparent 40%),
+        var(--bg);
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.auth-container {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 460px;
+    padding: 24px 16px;
+}
+
+.auth-card {
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    color: var(--text);
+    backdrop-filter: blur(12px);
+}
+
+.auth-card .form-label {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.auth-card .form-control {
+    background: #10131a;
+    border-color: var(--border);
+    color: var(--text);
+    padding: 0.75rem 0.9rem;
+}
+
+.auth-card .form-control:focus {
+    background: #10131a;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 0.2rem rgba(124, 92, 255, 0.2);
+    color: var(--text);
+}
+
+.auth-card .form-control::placeholder {
+    color: #6b7280;
+}
+
+.auth-card .btn-primary {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent-hover);
+    --bs-btn-hover-border-color: var(--accent-hover);
+    --bs-btn-active-bg: var(--accent-hover);
+    --bs-btn-active-border-color: var(--accent-hover);
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+}
+
+.auth-card a {
+    color: var(--accent-hover);
+    text-decoration: none;
+}
+
+.auth-card a:hover {
+    text-decoration: underline;
+}
+
+.text-secondary {
+    color: var(--muted) !important;
+}
+
+hr {
+    border-color: var(--border);
+    opacity: 1;
+}
+
+.alert-danger {
+    background: rgba(220, 53, 69, 0.12);
+    border-color: rgba(220, 53, 69, 0.35);
+    color: #ffb3ba;
+}
+
+@media (max-width: 576px) {
+    .auth-card .card-body {
+        padding: 1.5rem !important;
+    }
+}
