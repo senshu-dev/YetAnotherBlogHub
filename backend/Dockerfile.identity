@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+
+COPY Directory.Build.props Directory.Packages.props NuGet.Config global.json ./
+COPY src/BlogHub.Domain/BlogHub.Domain.csproj src/BlogHub.Domain/
+COPY src/BlogHub.Identity/BlogHub.Identity.csproj src/BlogHub.Identity/
+
+RUN dotnet restore src/BlogHub.Identity/BlogHub.Identity.csproj
+
+COPY src/ src/
+
+RUN dotnet publish src/BlogHub.Identity/BlogHub.Identity.csproj \
+    --configuration Release \
+    --output /app/publish \
+    --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS final
+WORKDIR /app
+
+COPY --from=build /app/publish .
+
+ENV ASPNETCORE_URLS=http://+:8081
+EXPOSE 8081
+
+USER $APP_UID
+
+ENTRYPOINT ["dotnet", "BlogHub.Identity.dll"]

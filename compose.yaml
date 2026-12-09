@@ -1,0 +1,126 @@
+name: bloghub
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: bloghub-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bloghub}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bloghub}
+      POSTGRES_DB: ${POSTGRES_DB:-bloghub}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bloghub} -d ${POSTGRES_DB:-bloghub}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    container_name: bloghub-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: bloghub-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-bloghub}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-bloghub}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  identity:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.identity
+    container_name: bloghub-identity
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8081
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=bloghub_identity;Username=${POSTGRES_USER:-bloghub};Password=${POSTGRES_PASSWORD:-bloghub}
+      Identity__IssuerUri: ${IDENTITY_PUBLIC_URL:-http://localhost:8081}
+      IdentityServer__LicenseKey: ${IDENTITYSERVER_LICENSE_KEY:-}
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__User: ${RABBITMQ_USER:-bloghub}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-bloghub}
+      RabbitMq__Exchange: bloghub.events
+      Cors__AllowedOrigins__0: ${FRONTEND_PUBLIC_URL:-http://localhost:4200}
+    ports:
+      - "${IDENTITY_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.api
+    container_name: bloghub-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=bloghub;Username=${POSTGRES_USER:-bloghub};Password=${POSTGRES_PASSWORD:-bloghub}
+      ConnectionStrings__Redis: redis:6379
+      Jwt__Authority: http://identity:8081
+      Jwt__Audience: BlogHubAPI
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__User: ${RABBITMQ_USER:-bloghub}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD:-bloghub}
+      RabbitMq__Exchange: bloghub.events
+      Cors__AllowedOrigins__0: ${FRONTEND_PUBLIC_URL:-http://localhost:4200}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      identity:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: bloghub-frontend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:
