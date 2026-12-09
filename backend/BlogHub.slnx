@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/BlogHub.Domain/BlogHub.Domain.csproj" />
+  <Project Path="src/BlogHub.Application/BlogHub.Application.csproj" />
+  <Project Path="src/BlogHub.Infrastructure/BlogHub.Infrastructure.csproj" />
+  <Project Path="src/BlogHub.Api/BlogHub.Api.csproj" />
+  <Project Path="src/BlogHub.Identity/BlogHub.Identity.csproj" />
+  <Project Path="tests/BlogHub.Tests/BlogHub.Tests.csproj" />
+</Solution>
