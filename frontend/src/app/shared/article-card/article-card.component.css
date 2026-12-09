@@ -1,0 +1,27 @@
+.article-card {
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.article-card:hover {
+  border-color: #3c4760;
+  transform: translateY(-2px);
+}
+
+.article-card-body {
+  padding: 22px 24px;
+}
+
+.edited {
+  color: #7c8799;
+}
+
+.read-more {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (max-width: 576px) {
+  .article-card-body {
+    padding: 18px;
+  }
+}

@@ -1,0 +1,27 @@
+<article class="surface article-card">
+  <div class="article-card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2 article-meta mb-2">
+      <span>{{ article().author }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ article().createdAt | date: 'd MMM y' }}</span>
+      @if (article().updatedAt) {
+        <span class="edited">edited {{ article().updatedAt | date: 'd MMM y' }}</span>
+      }
+    </div>
+
+    <h2 class="article-title h4 mb-2">
+      <a [routerLink]="['/blog', article().id]">{{ article().title }}</a>
+    </h2>
+
+    @if (article().details) {
+      <p class="article-excerpt mb-3">{{ article().details }}</p>
+    }
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      @for (tag of article().tags; track tag.id) {
+        <span class="tag">#{{ tag.name }}</span>
+      }
+      <a class="read-more ms-auto" [routerLink]="['/blog', article().id]">Read article</a>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,46 @@
+<section class="page-container">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+      <a class="article-meta" routerLink="/my-articles">← My articles</a>
+      <h1 class="h2 mt-2 mb-1">Write an article</h1>
+      <p class="text-muted mb-0">A clear title and a few paragraphs are enough.</p>
+    </div>
+  </div>
+
+  <form class="surface p-4 p-md-5" [formGroup]="form" (ngSubmit)="submit()">
+    @if (error()) {
+      <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+    }
+
+    <div class="mb-4">
+      <label class="form-label" for="title">Title</label>
+      <input
+        id="title"
+        class="form-control form-control-lg"
+        type="text"
+        formControlName="title"
+        placeholder="At least 10 characters" />
+      @if (form.controls.title.touched && form.controls.title.invalid) {
+        <div class="text-danger small mt-1">Title must be 10 to 100 characters.</div>
+      }
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="details">Details</label>
+      <textarea
+        id="details"
+        class="form-control"
+        rows="10"
+        formControlName="details"
+        placeholder="Write the article body here"></textarea>
+      <div class="article-meta mt-1">{{ form.controls.details.value.length }} / 5000</div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Publishing...' : 'Publish' }}
+      </button>
+      <a class="btn btn-outline-light" routerLink="/">Cancel</a>
+    </div>
+  </form>
+</section>

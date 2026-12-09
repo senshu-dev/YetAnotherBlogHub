@@ -1,0 +1,85 @@
+<section class="page-container">
+  <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h2 mb-1">{{ isMine() ? 'My articles' : 'Articles' }}</h1>
+      <p class="text-muted mb-0">
+        {{ isMine() ? 'Everything you have published so far.' : 'Notes, ideas and small write-ups from the community.' }}
+      </p>
+    </div>
+
+    @if (auth.isAuthenticated()) {
+      <a class="btn btn-primary" routerLink="/blog/create">Write an article</a>
+    }
+  </div>
+
+  <div class="surface-soft p-3 p-md-4 mb-4">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-lg-5">
+        <label class="form-label" for="search">Search</label>
+        <input
+          id="search"
+          class="form-control"
+          type="search"
+          placeholder="Search by title or details"
+          [value]="search()"
+          (input)="updateSearch($event)"
+          (keyup.enter)="applySearch()" />
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <label class="form-label" for="sortBy">Sort by</label>
+        <select id="sortBy" class="form-select" [value]="sortBy()" (change)="updateSortBy($event)">
+          <option value="createdAt">Created</option>
+          <option value="updatedAt">Updated</option>
+          <option value="title">Title</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <label class="form-label" for="direction">Order</label>
+        <select id="direction" class="form-select" [value]="sortDirection()" (change)="updateDirection($event)">
+          <option value="desc">Descending</option>
+          <option value="asc">Ascending</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-lg-2 d-grid">
+        <button class="btn btn-outline-light" type="button" (click)="applySearch()">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="empty-state">
+      <div class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></div>
+      Loading articles...
+    </div>
+  } @else if (error()) {
+    <div class="surface error-state p-4">{{ error() }}</div>
+  } @else if (result(); as pageResult) {
+    @if (pageResult.items.length === 0) {
+      <div class="surface empty-state">
+        <div class="h5 mb-2">Nothing here yet</div>
+        <p class="mb-0">
+          @if (isMine()) {
+            Write your first article and it will appear here.
+          } @else {
+            No articles match the current search.
+          }
+        </p>
+      </div>
+    } @else {
+      <div class="d-grid gap-3">
+        @for (article of pageResult.items; track article.id) {
+          <app-article-card [article]="article" />
+        }
+      </div>
+
+      <app-pagination
+        [page]="pageResult.page"
+        [totalPages]="pageResult.totalPages"
+        [total]="pageResult.total"
+        (pageChange)="goToPage($event)" />
+    }
+  }
+</section>

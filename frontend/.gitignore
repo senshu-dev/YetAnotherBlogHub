@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+.npm-cache/
+
+# Environment overrides
+.env
+.env.local
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-error.log*

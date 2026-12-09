@@ -1,0 +1,17 @@
+.tag-button {
+  cursor: pointer;
+}
+
+.tag-button:hover {
+  background: rgba(251, 113, 133, 0.12);
+  border-color: rgba(251, 113, 133, 0.4);
+  color: #ffc2cb;
+}
+
+.btn-link {
+  text-decoration: none;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
