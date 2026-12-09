@@ -1,0 +1,37 @@
+# Build output
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/*.suo
+
+# Local dependency caches
+backend/.nuget/
+backend/.dotnet/
+backend/.dotnet-home/
+backend/.dotnet-chunks/
+backend/.dotnet-sdk.tar.gz
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.npm-cache/
+frontend/coverage/
+
+# Environment files
+.env
+.env.local
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Generated signing and data-protection keys
+backend/src/BlogHub.Identity/keys/
+**/tempkey.jwk
