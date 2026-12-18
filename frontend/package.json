@@ -18,7 +18,7 @@
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@angular/forms": "^22.3.0",
-    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-browser": "^22.3.3",
     "@angular/router": "^22.3.0",
     "bootstrap": "^5.3.9",
     "oidc-client-ts": "^3.5.0",
